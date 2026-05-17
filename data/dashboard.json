@@ -1,0 +1,12 @@
+{
+  "owner": "sample-owner",
+  "updatedAt": "1970-01-01T00:00:00.000Z",
+  "metrics": {
+    "totalRepositories": 0,
+    "openIssues": 0,
+    "openPullRequests": 0,
+    "commitsLast7Days": 0,
+    "commitsLast30Days": 0
+  }
+}
+

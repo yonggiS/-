@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #10243e;
+      --muted: #5b6b80;
+      --accent: #0b6bcb;
+      --border: #dbe4f0;
+    }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #eef4fc 0%, #f9fbff 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 40px auto;
+      padding: 0 16px 40px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+    .sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(16, 36, 62, 0.05);
+    }
+    .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .footer {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>GitHub Dashboard</h1>
+    <div class="sub" id="summary">데이터 불러오는 중...</div>
+    <div class="grid" id="cards"></div>
+    <div class="footer">
+      데이터 파일: <a href="./data/dashboard.json">data/dashboard.json</a>
+    </div>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      try {
+        const res = await fetch("./data/dashboard.json", { cache: "no-store" });
+        const data = await res.json();
+
+        document.getElementById("summary").textContent =
+          `${data.owner} 기준, 마지막 업데이트: ${new Date(data.updatedAt).toLocaleString()}`;
+
+        const items = [
+          ["전체 리포지토리", data.metrics.totalRepositories],
+          ["오픈 이슈", data.metrics.openIssues],
+          ["오픈 PR", data.metrics.openPullRequests],
+          ["지난 7일 커밋", data.metrics.commitsLast7Days],
+          ["지난 30일 커밋", data.metrics.commitsLast30Days]
+        ];
+
+        const cards = document.getElementById("cards");
+        cards.innerHTML = items
+          .map(([label, value]) => `
+            <div class="card">
+              <div class="label">${label}</div>
+              <div class="value">${value}</div>
+            </div>
+          `)
+          .join("");
+      } catch (err) {
+        document.getElementById("summary").textContent =
+          "데이터 로드 실패: data/dashboard.json 파일 또는 권한을 확인하세요.";
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
+
